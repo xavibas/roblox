@@ -88,7 +88,7 @@ input[type=color]{width:100%;height:40px;margin-top:6px;border:0;background:none
   <div class="rec" id="rec"><i></i>HELMET CAM <span id="clock">00:00</span></div>
   <div class="hud">
     <div class="stats"><b id="coins">0</b> coins<div id="bname">BMX</div><div id="spd">0 km/h</div><div class="boost" title="Boost"><u id="boostU"></u></div></div>
-    <div class="btns"><button id="bRace">🏁 Race</button><button id="bOnline">🌐 Online</button><button id="bShop">🚲 Shop</button><button class="dark" id="bCam">Camera</button><button class="dark" id="bAdmin">Admin</button><button class="dark" id="bHome" hidden>🏠 All games</button></div>
+    <div class="btns"><button id="bRace">🏁 Race</button><button id="bOnline">🌐 Online</button><button id="bShop">🚲 Shop</button><button class="dark" id="bCam">Camera</button><button class="dark" id="bAdmin">Admin</button></div>
   </div>
   <div id="raceBox" hidden><span id="raceInfo"></span><button class="dark" id="quitRace">Quit</button></div>
   <div id="trick"></div>
@@ -765,7 +765,6 @@ $('tpTrail').onclick=()=>{goTo(TRAIL_START.x,TRAIL_START.z,TRAIL_START.h);$('adm
 $('tpMega').onclick=()=>{goTo(MEGA.x,MEGA.z-90,0);$('admin').hidden=true};
 $('tpStart').onclick=()=>{goTo(0,0,0);$('admin').hidden=true};
 $('resetSave').onclick=()=>{save={coins:100,owned:['bmx'],sel:'bmx',rider:'#e63946'};store();addCoins(0);buildBike();say('Save reset')};
-if(!(window.claude&&window.claude.use)){$('bHome').hidden=false;$('bHome').onclick=()=>{location.href='./'}}
 say('Press B to race the bots!',2500);
 }
 </script>
