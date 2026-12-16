@@ -102,7 +102,7 @@ input[type=color]{width:100%;height:40px;margin-top:6px;border:0;background:none
   </div></div>
 
   <div class="modal" id="raceM" hidden><div class="card">
-    <div class="top"><div><h2>Race the bots</h2><div>Race 4 bots down Xavi's Trail. Harder bots are faster but pay more coins.</div></div><button id="raceX">Close</button></div>
+    <div class="top"><div><h2>Race the bots</h2><div>Race 4 bots down Xavi's Trail. The bots ride at about your average speed. On easier levels they fall off more.</div></div><button id="raceX">Close</button></div>
     <div class="grid" style="margin-bottom:12px"><label>Race length<select id="rLen"><option value="short">Half the trail</option><option value="full">Full trail</option></select></label><label>Your bike<div id="rBike" style="margin-top:10px"></div></label></div>
     <div class="bikes" id="diffList"></div>
   </div></div>
@@ -503,12 +503,12 @@ $('shopX').onclick=()=>$('shop').hidden=true;
 
 /* ---------- races ---------- */
 const DIFF=[
- {id:'easy',name:'Easy',spd:6,pay:[150,75,30,15,10]},
- {id:'med',name:'Medium',spd:10,pay:[400,200,80,30,15]},
- {id:'hard',name:'Hard',spd:15,pay:[1200,500,200,60,25]},
- {id:'pro',name:'Pro',spd:23,pay:[4000,1500,600,150,50]},
- {id:'insane',name:'Insane',spd:35,pay:[12000,5000,2000,400,100]},
- {id:'legend',name:'Legend',spd:55,pay:[40000,15000,6000,1000,200]}
+ {id:'easy',name:'Easy',mul:0.85,fall:0.09,tip:'Bots fall off loads',pay:[150,75,30,15,10]},
+ {id:'med',name:'Medium',mul:0.95,fall:0.06,tip:'Bots fall off quite a lot',pay:[400,200,80,30,15]},
+ {id:'hard',name:'Hard',mul:1.0,fall:0.04,tip:'Bots sometimes fall off',pay:[1200,500,200,60,25]},
+ {id:'pro',name:'Pro',mul:1.05,fall:0.025,tip:'Bots don’t fall off much',pay:[4000,1500,600,150,50]},
+ {id:'insane',name:'Insane',mul:1.1,fall:0.012,tip:'Bots hardly ever fall off',pay:[12000,5000,2000,400,100]},
+ {id:'legend',name:'Legend',mul:1.15,fall:0.005,tip:'Bots almost never fall off',pay:[40000,15000,6000,1000,200]}
 ];
 const PAYF=0.5,prizeOf=(D,i)=>Math.round(D.pay[i]*PAYF/5)*5,ONLINE_PAY=[300,150,75,40];
 const BOTN=['Max','Zara','Leo','Kai'],BOTC=['#3a86ff','#ff006e','#06d6a0','#ff9f1c'];
@@ -522,8 +522,8 @@ function openRace(){
   if(race)return;
   const B=bike();$('rBike').innerHTML=`<b style="color:${B.color}">■</b> ${B.name} · ${kmh(B.speed)} km/h`;
   $('rLen').value=lastRace.len;
-  $('diffList').innerHTML=DIFF.map((d,i)=>`<div class="bike"><h3>${d.name}${B.speed*adm.speed>=d.spd*1.08?'<small class="tag" style="background:#2a9d8f">You are faster</small>':B.speed*adm.speed<d.spd*0.95?'<small class="tag m">Bots are faster</small>':''}</h3>
-    <p>Bots ride at about ${kmh(d.spd)} km/h</p><p>1st place wins <b style="color:var(--y)">${prizeOf(d,0).toLocaleString()}</b> coins</p><button data-d="${i}">Race!</button></div>`).join('');
+  $('diffList').innerHTML=DIFF.map((d,i)=>`<div class="bike"><h3>${d.name}</h3>
+    <p>Bots ride ${d.mul<1?'a bit slower than':d.mul===1?'about the same speed as':'a bit faster than'} you</p><p>${d.tip}</p><p>1st place wins <b style="color:var(--y)">${prizeOf(d,0).toLocaleString()}</b> coins</p><button data-d="${i}">Race!</button></div>`).join('');
   $('raceM').hidden=false;
 }
 $('diffList').addEventListener('click',e=>{const i=e.target.dataset&&e.target.dataset.d;if(i==null)return;$('raceM').hidden=true;startRace(+i,$('rLen').value)});
@@ -536,20 +536,20 @@ function startRace(di,len){
   const D=DIFF[di],L=len==='full'?TL-12:TL*0.5;
   const p=trailAt(0,0);respawn(p.x,p.z,p.h);cpos.set(p.x-Math.sin(p.h)*6.5,3.4,p.z-Math.cos(p.h)*6.5);
   const slots=[{d:7,off:-1.7},{d:7,off:1.7},{d:0,off:-2.6},{d:0,off:2.6}];
-  const byS=BIKES.slice().sort((a,b)=>Math.abs(a.speed-D.spd)-Math.abs(b.speed-D.spd));
+  const byS=BIKES.slice().sort((a,b)=>Math.abs(a.speed-bike().speed)-Math.abs(b.speed-bike().speed));
   const bots=slots.map((sl,i)=>{
     const B=byS[i%3],m=makeBikeMesh(B,BOTC[i]),r=new THREE.Group(),inn=new THREE.Group();inn.position.y=0.8;inn.add(m.o);r.add(inn);r.add(nameTag(BOTN[i],BOTC[i]));S.add(r);
     const q=trailAt(sl.d,sl.off);
-    return{name:BOTN[i],color:BOTC[i],rig:r,inner:inn,wheels:m.wheels,d:sl.d,off:sl.off,spd:D.spd*(0.85+i*0.03+Math.random()*0.05),x:q.x,z:q.z,h:q.h,y:groundH(q.x,q.z),vy:0,svy:0,air:false,p:0,fr:0,fin:0,wob:Math.random()*TAU};
+    return{name:BOTN[i],color:BOTC[i],rig:r,inner:inn,wheels:m.wheels,d:sl.d,off:sl.off,mul:D.mul*(0.94+i*0.03+Math.random()*0.04),spd:0,crash:0,x:q.x,z:q.z,h:q.h,y:groundH(q.x,q.z),vy:0,svy:0,air:false,p:0,fr:0,fin:0,wob:Math.random()*TAU};
   });
   const f=trailAt(L,0);
   race={di,D,len:L,bots,cd:3.4,lastCd:4,t:0,pi:0,pd:0,pfin:0,finish:arch(f.x,f.z,f.h,'FINISH','#ffffff','#e63946'),fx:f.x,fz:f.z};
   $('quitRace').textContent='Quit';$('raceBox').hidden=false;updateRaceHud(5);
   say('Get ready…',900);
 }
+function avgSpeed(){const top=bike().speed*adm.speed;return race.t>4?Math.max(4,Math.min(top,race.pd/race.t)):top*0.55}
 function botMove(b,dt){
-  const gap=b.d-race.pd,mult=gap>30?0.8:gap>10?0.92:1;
-  const ds=b.spd*mult*dt;b.d+=ds;
+  const ds=b.spd*dt;b.d+=ds;
   b.wob+=dt*0.7;const P=trailAt(b.d,b.off+Math.sin(b.wob)*0.4);b.x=P.x;b.z=P.z;b.h=P.h;
   const g=groundH(P.x,P.z);
   if(!b.air){
@@ -558,9 +558,12 @@ function botMove(b,dt){
   }else{
     b.vy-=14*dt;b.y+=b.vy*dt;
     if(b.fr){b.p+=b.fr*dt;if(Math.abs(b.p)>=TAU){b.p=0;b.fr=0}}
-    if(b.y<=g&&b.vy<=0){b.y=g;b.air=false;b.vy=0;b.svy=0;b.p=0;b.fr=0}
+    if(b.y<=g&&b.vy<=0){b.y=g;b.air=false;b.vy=0;b.svy=0;
+      if(Math.random()<race.D.fall*(b.fr?6:4))botFall(b);
+      b.p=0;b.fr=0}
   }
 }
+function botFall(b){b.crash=1.6+Math.random()*1.2;b.spd=0;if(Math.abs(b.d-race.pd)<80)say(b.name+' fell off! 💥',900)}
 function raceStep(dt){
   if(race.cd>0){
     race.cd-=dt;const n=Math.ceil(race.cd);
@@ -575,6 +578,11 @@ function raceStep(dt){
   race.pd=race.pi*SPACE;
   for(const b of race.bots){
     if(b.fin)continue;
+    if(b.crash>0){b.crash-=dt;continue}
+    if(!b.air&&Math.random()<race.D.fall*dt)botFall(b);
+    if(b.crash>0)continue;
+    const gap=b.d-race.pd,rb=gap>40?0.85:gap>15?0.94:gap<-60?1.05:1,want=avgSpeed()*b.mul*rb;
+    b.spd+=(want-b.spd)*Math.min(1,1.5*dt);
     const n=Math.max(1,Math.ceil(b.spd*dt/0.4));for(let i=0;i<n;i++)botMove(b,dt/n);
     if(b.d>=race.len){b.fin=race.t;if(!race.pfin)say(b.name+' finished!',900)}
   }
@@ -592,7 +600,7 @@ function updateRaceHud(pos){
 function raceRender(dt){
   for(const b of race.bots){
     b.rig.position.set(b.x,b.y,b.z);b.rig.rotation.y=b.h;
-    b.inner.rotation.set(b.air?-(b.p||Math.max(-0.4,Math.min(0.4,b.vy*0.03))):0,0,0);
+    b.inner.rotation.set(b.air?-(b.p||Math.max(-0.4,Math.min(0.4,b.vy*0.03))):0,0,b.crash>0?1.4:0);
     const v=(b.fin||race.cd>0)?0:b.spd;b.wheels.forEach(w=>w.rotation.x+=v*dt/0.36);
   }
 }
