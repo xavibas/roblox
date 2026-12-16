@@ -6,33 +6,45 @@
 <title>Mountain Bike Rush</title>
 <style>
 :root{color-scheme:dark;font-family:Arial,Helvetica,sans-serif}
-*{box-sizing:border-box}body{margin:0;background:#101820;color:#fff;overflow:hidden}
+*{box-sizing:border-box}
+body{margin:0;background:#101820;color:#fff;overflow:hidden}
 canvas{display:block;width:100vw;height:100vh}
 #hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 5px #000}
 .brand{position:absolute;top:20px;left:24px;font-weight:900;font-style:italic;font-size:clamp(17px,2vw,28px);letter-spacing:1px}
 #menuBtn{position:absolute;right:24px;top:18px;pointer-events:auto;background:#15232ddd;color:#fff;border:1px solid #ffffff55;border-radius:8px;padding:12px 18px;font-weight:bold;cursor:pointer}
 .stats{position:absolute;right:28px;bottom:24px;text-align:right;font-weight:900}
-#speed{font-size:clamp(34px,5vw,60px);line-height:1}#speed small{font-size:13px}
+#speed{font-size:clamp(34px,5vw,60px);line-height:1}
+#speed small{font-size:13px}
 #score{position:absolute;right:30px;top:80px;text-align:right;font-weight:bold}
 #score strong{font-size:35px;display:block}
 #location{position:absolute;left:24px;top:60px;font-weight:bold;letter-spacing:1px}
 #toast{position:absolute;top:23%;left:50%;transform:translateX(-50%);font-size:clamp(18px,3vw,34px);font-weight:900;text-align:center;opacity:0;transition:opacity .2s}
 #controls{position:absolute;bottom:22px;left:24px;font-size:12px;line-height:1.6;color:#e5edf4;background:#14202b99;padding:10px 14px;border-radius:8px}
 .panel{display:none;position:fixed;inset:0;background:#07111ddd;z-index:5;align-items:center;justify-content:center;padding:20px}
-.panel.open{display:flex}.window{width:min(760px,96vw);max-height:90vh;overflow:auto;background:#182633;border:1px solid #ffffff30;border-radius:16px;padding:24px;box-shadow:0 20px 80px #0009}
-h1,h2{margin:0 0 12px}.sub{color:#b8c8d5;margin:0 0 18px}
+.panel.open{display:flex}
+.window{width:min(760px,96vw);max-height:90vh;overflow:auto;background:#182633;border:1px solid #ffffff30;border-radius:16px;padding:24px;box-shadow:0 20px 80px #0009}
+h1,h2{margin:0 0 12px}
+.sub{color:#b8c8d5;margin:0 0 18px}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
 button,.choice{background:#263b4d;color:#fff;border:1px solid #ffffff30;border-radius:9px;padding:11px 15px;cursor:pointer;font-weight:bold}
-button:hover,.choice:hover{background:#36536a}.primary{background:#167e74}.danger{background:#7d3540}
+button:hover,.choice:hover{background:#36536a}
+.primary{background:#167e74}
+.danger{background:#7d3540}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
-.choice{min-height:90px;text-align:left}.choice.selected{outline:2px solid #3ee0c2;background:#244b50}
+.choice{min-height:90px;text-align:left}
+.choice.selected{outline:2px solid #3ee0c2;background:#244b50}
 .choice small{display:block;color:#c1d0da;font-weight:normal;margin-top:7px}
 input{background:#0e1922;border:1px solid #ffffff44;color:white;padding:11px;border-radius:8px;width:100%;margin:8px 0}
 .note{font-size:12px;color:#aebdca;line-height:1.5}
 #trick{position:absolute;left:50%;top:34%;transform:translateX(-50%);font-size:22px;font-weight:900;color:#ffe88a}
 #mobile{position:fixed;bottom:15px;right:15px;display:none;gap:8px;z-index:2}
 #mobile button{pointer-events:auto;opacity:.8}
-@media(max-width:700px){#controls{display:none}#mobile{display:flex}.brand{left:14px}.stats{right:14px;bottom:90px}}
+@media(max-width:700px){
+ #controls{display:none}
+ #mobile{display:flex}
+ .brand{left:14px}
+ .stats{right:14px;bottom:90px}
+}
 </style>
 </head>
 <body>
@@ -42,177 +54,714 @@ input{background:#0e1922;border:1px solid #ffffff44;color:white;padding:11px;bor
  <button id="menuBtn">☰ MENU <span style="opacity:.65">ESC</span></button>
  <div id="score">CASH<strong id="cash">$250</strong></div>
  <div class="stats"><div>SPEED</div><div id="speed">0 <small>KM/H</small></div><div id="raceTime">00:00</div></div>
- <div id="toast"></div><div id="trick"></div>
+ <div id="toast"></div>
+ <div id="trick"></div>
  <div id="controls">W / ↑ accelerate &nbsp; S / ↓ brake<br>A / D steer &nbsp; SPACE jump / trick<br>SHIFT boost &nbsp; ESC options</div>
 </div>
-<div id="mobile"><button id="leftBtn">◀</button><button id="jumpBtn">JUMP</button><button id="rightBtn">▶</button></div>
 
-<div class="panel open" id="startPanel"><div class="window">
- <h1>Mountain Bike Rush</h1><p class="sub">Drop in, hit the big jumps and land your tricks.</p>
- <div class="row"><button class="primary" id="startBtn">START RIDING</button><button id="garageBtn">BIKE GARAGE</button><button id="mapsBtn">CHOOSE MAP</button></div>
- <p class="note">You start with the Trail Starter. Finish races to earn cash and unlock faster bikes. Press ESC at any time for options and admin access.</p>
-</div></div>
+<div id="mobile">
+ <button id="leftBtn">◀</button>
+ <button id="jumpBtn">JUMP</button>
+ <button id="rightBtn">▶</button>
+</div>
 
-<div class="panel" id="optionsPanel"><div class="window">
- <h2>Options</h2><p class="sub">Pause menu</p>
- <div class="row"><button id="resumeBtn" class="primary">RESUME</button><button id="openGarageBtn">BIKE GARAGE</button><button id="openMapsBtn">CHANGE MAP</button><button id="adminBtn">ADMIN LOGIN</button></div>
- <p class="note">Controls: W/↑ accelerate · S/↓ brake · A/D steer · SPACE jump and perform tricks · SHIFT boost.</p>
- <div id="adminArea" style="display:none;margin-top:16px;border-top:1px solid #ffffff30;padding-top:14px">
-  <h3>Admin access</h3><input id="adminPass" type="password" placeholder="Enter admin password">
-  <div class="row"><button id="loginAdmin" class="primary">UNLOCK ADMIN</button><span id="adminMsg" class="note"></span></div>
-  <div id="adminTools" style="display:none"><p>Admin unlocked — all bikes and maps available.</p><div class="row"><button id="freeBikes">UNLOCK ALL BIKES</button><button id="addCash">ADD $50,000</button></div></div>
+<div class="panel open" id="startPanel">
+ <div class="window">
+  <h1>Mountain Bike Rush</h1>
+  <p class="sub">Drop in, hit the big jumps and land your tricks.</p>
+  <div class="row">
+   <button class="primary" id="startBtn">START RIDING</button>
+   <button id="garageBtn">BIKE GARAGE</button>
+   <button id="mapsBtn">CHOOSE MAP</button>
+  </div>
+  <p class="note">Finish races to earn cash and unlock faster bikes. Press ESC for options and admin access.</p>
  </div>
-</div></div>
+</div>
 
-<div class="panel" id="garagePanel"><div class="window">
- <h2>Bike Garage</h2><p class="sub">Choose your ride. Earn cash from race finishes to buy locked bikes.</p>
- <div class="grid" id="bikeGrid"></div><div class="row"><button id="garageBack">BACK</button><button id="rideBtn" class="primary">RIDE SELECTED BIKE</button></div>
- <p class="note" id="garageMessage"></p>
-</div></div>
+<div class="panel" id="optionsPanel">
+ <div class="window">
+  <h2>Options</h2>
+  <p class="sub">Pause menu</p>
+  <div class="row">
+   <button id="resumeBtn" class="primary">RESUME</button>
+   <button id="openGarageBtn">BIKE GARAGE</button>
+   <button id="openMapsBtn">CHANGE MAP</button>
+   <button id="adminBtn">ADMIN LOGIN</button>
+  </div>
+  <p class="note">Controls: W/↑ accelerate · S/↓ brake · A/D steer · SPACE jump · SHIFT boost.</p>
+  <div id="adminArea" style="display:none;margin-top:16px;border-top:1px solid #ffffff30;padding-top:14px">
+   <h3>Admin access</h3>
+   <input id="adminPass" type="password" placeholder="Enter admin password">
+   <div class="row">
+    <button id="loginAdmin" class="primary">UNLOCK ADMIN</button>
+    <span id="adminMsg" class="note"></span>
+   </div>
+   <div id="adminTools" style="display:none">
+    <p>Admin unlocked — all bikes and maps available.</p>
+    <div class="row">
+     <button id="freeBikes">UNLOCK ALL BIKES</button>
+    </div>
+    <h3>Give money</h3>
+    <input id="cashAmount" type="number" min="1" placeholder="Enter amount of money">
+    <button id="giveCash" class="primary">GIVE MONEY</button>
+   </div>
+  </div>
+ </div>
+</div>
 
-<div class="panel" id="mapsPanel"><div class="window">
- <h2>Choose a map</h2><p class="sub">Each trail has big jumps, turns and a different mountain setting.</p>
- <div class="grid" id="mapGrid"></div><div class="row"><button id="mapsBack">BACK</button><button id="mapRideBtn" class="primary">RIDE THIS MAP</button></div>
-</div></div>
+<div class="panel" id="garagePanel">
+ <div class="window">
+  <h2>Bike Garage</h2>
+  <p class="sub">Choose your ride. Earn cash from race finishes to buy locked bikes.</p>
+  <div class="grid" id="bikeGrid"></div>
+  <div class="row">
+   <button id="garageBack">BACK</button>
+   <button id="rideBtn" class="primary">RIDE SELECTED BIKE</button>
+  </div>
+  <p class="note" id="garageMessage"></p>
+ </div>
+</div>
+
+<div class="panel" id="mapsPanel">
+ <div class="window">
+  <h2>Choose a map</h2>
+  <p class="sub">Each trail has big jumps, turns and a different mountain setting.</p>
+  <div class="grid" id="mapGrid"></div>
+  <div class="row">
+   <button id="mapsBack">BACK</button>
+   <button id="mapRideBtn" class="primary">RIDE THIS MAP</button>
+  </div>
+ </div>
+</div>
 
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 const $=id=>document.getElementById(id);
-const scene=new THREE.Scene(); scene.background=new THREE.Color(0x9fc0d0); scene.fog=new THREE.Fog(0x9fc0d0,65,260);
-const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,600);
-const renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(innerWidth,innerHeight); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; document.body.appendChild(renderer.domElement);
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9fc0d0);
+scene.fog=new THREE.Fog(0x9fc0d0,100,440);
+
+const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,1400);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
 scene.add(new THREE.HemisphereLight(0xeaf7ff,0x58634b,2));
-const sun=new THREE.DirectionalLight(0xfff0d5,2.1); sun.position.set(-35,70,30); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); scene.add(sun);
-const mats={dirt:new THREE.MeshStandardMaterial({color:0x9b7954,roughness:1}),grass:new THREE.MeshStandardMaterial({color:0x52764b}),rock:new THREE.MeshStandardMaterial({color:0x77838a}),wood:new THREE.MeshStandardMaterial({color:0x755239}),dark:new THREE.MeshStandardMaterial({color:0x18232a}),tyre:new THREE.MeshStandardMaterial({color:0x111315}),metal:new THREE.MeshStandardMaterial({color:0xc4cbd0,metalness:.65,roughness:.35}),rider:new THREE.MeshStandardMaterial({color:0x157e82}),pants:new THREE.MeshStandardMaterial({color:0x26384c}),helmet:new THREE.MeshStandardMaterial({color:0xe8edf0})};
+
+const sun=new THREE.DirectionalLight(0xfff0d5,2.1);
+sun.position.set(-35,70,30);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+scene.add(sun);
+
+const mats={
+ dirt:new THREE.MeshStandardMaterial({color:0x9b7954,roughness:1}),
+ grass:new THREE.MeshStandardMaterial({color:0x52764b}),
+ rock:new THREE.MeshStandardMaterial({color:0x77838a}),
+ wood:new THREE.MeshStandardMaterial({color:0x755239}),
+ dark:new THREE.MeshStandardMaterial({color:0x18232a}),
+ tyre:new THREE.MeshStandardMaterial({color:0x111315}),
+ metal:new THREE.MeshStandardMaterial({color:0xc4cbd0,metalness:.65,roughness:.35}),
+ rider:new THREE.MeshStandardMaterial({color:0x157e82}),
+ pants:new THREE.MeshStandardMaterial({color:0x26384c}),
+ helmet:new THREE.MeshStandardMaterial({color:0xe8edf0})
+};
+
 let bikeRoot,frontWheel,rearWheel,courseGroup,decorGroup;
-let cash=250,owned=new Set(['Trail Starter']),selectedBike='Trail Starter',selectedMap='Pine Ridge',admin=false;
-let speed=0,steer=0,air=0,airVel=0,rotation=0,rotationVel=0,positionZ=0,playerX=0,groundY=0,boost=0,score=0,racing=false,raceStart=0,lastTime=performance.now(),trickText='',trickTimer=0;
+let cash=250;
+let owned=new Set(['Trail Starter']);
+let selectedBike='Trail Starter';
+let selectedMap='Pine Ridge';
+let admin=false;
+let speed=0,steer=0,air=0,airVel=0,rotation=0,rotationVel=0;
+let positionZ=0,playerX=0,boost=0,score=0;
+let racing=false,raceStart=0,lastTime=performance.now();
+let trickText='',trickTimer=0,rampIndex=0,lastJump=false;
+
 const bikes=[
-{name:'Trail Starter',price:0,power:24,grip:1,desc:'Your first bike • balanced all-rounder'},
-{name:'Dirt Jumper',price:650,power:29,grip:1.08,desc:'Lightweight and made for airtime'},
-{name:'Enduro Pro',price:1400,power:35,grip:1.12,desc:'Fast downhill with stable landings'},
-{name:'Surron Light Bee',price:2600,power:43,grip:1.04,desc:'Electric dirt-bike style • quick acceleration'},
-{name:'Surron Ultra Bee',price:5200,power:52,grip:1.08,desc:'Big power for the biggest lines'},
-{name:'Summit X',price:8500,power:59,grip:1.15,desc:'Elite mountain machine'}
+ {name:'Trail Starter',price:0,power:24,grip:1,desc:'Your first bike • balanced all-rounder'},
+ {name:'Dirt Jumper',price:900,power:29,grip:1.08,desc:'Lightweight and made for airtime'},
+ {name:'Enduro Pro',price:1900,power:35,grip:1.12,desc:'Fast downhill with stable landings'},
+ {name:'Surron Light Bee',price:3500,power:43,grip:1.04,desc:'Electric dirt-bike style'},
+ {name:'Surron Ultra Bee',price:7000,power:52,grip:1.08,desc:'Big power for huge jumps'},
+ {name:'Summit X',price:11000,power:59,grip:1.15,desc:'Elite mountain machine'},
+ {name:'Trail Blazer',price:14000,power:65,grip:1.2,desc:'Fast all-round trail bike'},
+ {name:'Apex Downhill',price:18000,power:72,grip:1.25,desc:'Built for downhill'},
+ {name:'Volt X',price:23000,power:80,grip:1.2,desc:'Powerful electric bike'},
+ {name:'Ridge Runner',price:29000,power:88,grip:1.3,desc:'Stable at high speed'},
+ {name:'Gravity Pro',price:36000,power:96,grip:1.35,desc:'Made for massive jumps'},
+ {name:'Carbon Storm',price:44000,power:105,grip:1.4,desc:'Lightweight race bike'},
+ {name:'Summit Elite',price:53000,power:115,grip:1.42,desc:'Elite mountain bike'},
+ {name:'Neon Phantom',price:63000,power:125,grip:1.4,desc:'Electric stunt bike'},
+ {name:'Titan Xtreme',price:75000,power:137,grip:1.45,desc:'Extreme downhill bike'},
+ {name:'Skyline',price:90000,power:150,grip:1.5,desc:'Big-air specialist'},
+ {name:'Legend',price:110000,power:165,grip:1.55,desc:'Ultimate mountain bike'},
+ {name:'Hyper Beast',price:140000,power:180,grip:1.6,desc:'The ultimate ride'}
 ];
+
 const maps=[
-{name:'Pine Ridge',price:0,desc:'Forest trail • huge tabletop jumps'},
-{name:'Alpine Drop',price:500,desc:'High mountain route • steep drops'},
-{name:'Red Rock Canyon',price:900,desc:'Rocky desert line • massive gaps'}
+ {name:'Pine Ridge',price:0,desc:'Forest trail • huge tabletop jumps'},
+ {name:'Alpine Drop',price:5000,desc:'High mountain route • steep drops'},
+ {name:'Red Rock Canyon',price:9000,desc:'Rocky desert line • massive gaps'}
 ];
-const keys={}; addEventListener('keydown',e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='Escape')toggleOptions()});addEventListener('keyup',e=>keys[e.code]=false);
-$('menuBtn').onclick=toggleOptions;
-function showPanel(id){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('open'));$(id).classList.add('open')}
-function hidePanels(){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('open'))}
-function toggleOptions(){if($('optionsPanel').classList.contains('open')){hidePanels();return}showPanel('optionsPanel')}
-$('resumeBtn').onclick=hidePanels;$('startBtn').onclick=()=>{hidePanels();startRace()};$('garageBtn').onclick=()=>openGarage('startPanel');$('openGarageBtn').onclick=()=>openGarage('optionsPanel');$('mapsBtn').onclick=()=>openMaps('startPanel');$('openMapsBtn').onclick=()=>openMaps('optionsPanel');
-let previousPanel='startPanel';
-function openGarage(from){previousPanel=from;renderGarage();showPanel('garagePanel')}
-function openMaps(from){previousPanel=from;renderMaps();showPanel('mapsPanel')}
-$('garageBack').onclick=()=>showPanel(previousPanel);$('mapsBack').onclick=()=>showPanel(previousPanel);
-function renderGarage(){const g=$('bikeGrid');g.innerHTML='';bikes.forEach(b=>{let ownedBike=owned.has(b.name),el=document.createElement('button');el.className='choice'+(selectedBike===b.name?' selected':'');el.innerHTML=`<b>${b.name}</b><small>${b.desc}</small><small>${ownedBike?'OWNED':`$${b.price.toLocaleString()} • ${b.power} power`}</small>`;el.onclick=()=>{selectedBike=b.name;renderGarage()};g.appendChild(el)});$('garageMessage').textContent=`Cash: $${cash.toLocaleString()} • Selected: ${selectedBike}`}
-$('rideBtn').onclick=()=>{let b=bikes.find(x=>x.name===selectedBike);if(!owned.has(b.name)){if(cash>=b.price){cash-=b.price;owned.add(b.name);toast(`${b.name} purchased!`)}else{$('garageMessage').textContent='Not enough cash yet — finish a race to earn more.';return}}updateCash();makeBike();hidePanels();startRace()}
-function renderMaps(){const g=$('mapGrid');g.innerHTML='';maps.forEach(m=>{let open=admin||m.price===0||cash>=m.price;let el=document.createElement('button');el.className='choice'+(selectedMap===m.name?' selected':'');el.innerHTML=`<b>${m.name}</b><small>${m.desc}</small><small>${m.price===0?'FREE':open?`UNLOCK • $${m.price}`:`LOCKED • $${m.price}`}</small>`;el.onclick=()=>{selectedMap=m.name;renderMaps()};g.appendChild(el)})}
-$('mapRideBtn').onclick=()=>{let m=maps.find(x=>x.name===selectedMap);if(m.price&&!admin&&!unlockedMaps.has(m.name)){if(cash<m.price){toast('Not enough cash for this map');return}cash-=m.price;unlockedMaps.add(m.name)}updateCash();buildWorld();hidePanels();startRace()};
+
 const unlockedMaps=new Set(['Pine Ridge']);
-$('adminBtn').onclick=()=>{$('adminArea').style.display=$('adminArea').style.display==='none'?'block':'none'};
-$('loginAdmin').onclick=()=>{if($('adminPass').value==='8282240571'){admin=true;$('adminTools').style.display='block';$('adminMsg').textContent='Access granted.';toast('ADMIN ACCESS ENABLED')}else $('adminMsg').textContent='Incorrect password.'};
-$('freeBikes').onclick=()=>{bikes.forEach(b=>owned.add(b.name));unlockedMaps.clear();maps.forEach(m=>unlockedMaps.add(m.name));renderGarage();renderMaps();toast('All bikes and maps unlocked')};
-$('addCash').onclick=()=>{cash+=50000;updateCash();toast('$50,000 added')};
-function updateCash(){$('cash').textContent='$'+cash.toLocaleString()}
-function toast(t){$('toast').textContent=t;$('toast').style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').style.opacity=0,1900)}
-function box(parent,w,h,d,mat,x,y,z){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
-function cylinder(parent,r1,r2,len,mat,x,y,z,rotZ=0){let m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,len,10),mat);m.position.set(x,y,z);m.rotation.z=rotZ;m.castShadow=true;parent.add(m);return m}
+const keys={};
+
+addEventListener('keydown',e=>{
+ keys[e.code]=true;
+ if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
+ if(e.code==='Escape')toggleOptions();
+});
+addEventListener('keyup',e=>keys[e.code]=false);
+
+$('menuBtn').onclick=toggleOptions;
+
+function showPanel(id){
+ document.querySelectorAll('.panel').forEach(p=>p.classList.remove('open'));
+ $(id).classList.add('open');
+}
+function hidePanels(){
+ document.querySelectorAll('.panel').forEach(p=>p.classList.remove('open'));
+}
+function toggleOptions(){
+ if($('optionsPanel').classList.contains('open'))hidePanels();
+ else showPanel('optionsPanel');
+}
+
+$('resumeBtn').onclick=hidePanels;
+$('startBtn').onclick=()=>{hidePanels();startRace()};
+$('garageBtn').onclick=()=>openGarage('startPanel');
+$('openGarageBtn').onclick=()=>openGarage('optionsPanel');
+$('mapsBtn').onclick=()=>openMaps('startPanel');
+$('openMapsBtn').onclick=()=>openMaps('optionsPanel');
+
+let previousPanel='startPanel';
+
+function openGarage(from){
+ previousPanel=from;
+ renderGarage();
+ showPanel('garagePanel');
+}
+function openMaps(from){
+ previousPanel=from;
+ renderMaps();
+ showPanel('mapsPanel');
+}
+
+$('garageBack').onclick=()=>showPanel(previousPanel);
+$('mapsBack').onclick=()=>showPanel(previousPanel);
+
+function renderGarage(){
+ const g=$('bikeGrid');
+ g.innerHTML='';
+ bikes.forEach(b=>{
+  let ownedBike=owned.has(b.name);
+  let el=document.createElement('button');
+  el.className='choice'+(selectedBike===b.name?' selected':'');
+  el.innerHTML=`<b>${b.name}</b><small>${b.desc}</small><small>${ownedBike?'OWNED':`$${b.price.toLocaleString()} • ${b.power} power`}</small>`;
+  el.onclick=()=>{selectedBike=b.name;renderGarage()};
+  g.appendChild(el);
+ });
+ $('garageMessage').textContent=`Cash: $${cash.toLocaleString()} • Selected: ${selectedBike}`;
+}
+
+$('rideBtn').onclick=()=>{
+ let b=bikes.find(x=>x.name===selectedBike);
+ if(!owned.has(b.name)){
+  if(cash>=b.price){
+   cash-=b.price;
+   owned.add(b.name);
+   toast(`${b.name} purchased!`);
+  }else{
+   $('garageMessage').textContent='Not enough cash yet — finish a race to earn more.';
+   return;
+  }
+ }
+ updateCash();
+ makeBike();
+ hidePanels();
+ startRace();
+};
+
+function renderMaps(){
+ const g=$('mapGrid');
+ g.innerHTML='';
+ maps.forEach(m=>{
+  let open=admin||unlockedMaps.has(m.name);
+  let el=document.createElement('button');
+  el.className='choice'+(selectedMap===m.name?' selected':'');
+  el.innerHTML=`<b>${m.name}</b><small>${m.desc}</small><small>${open?'UNLOCKED':`LOCKED • $${m.price.toLocaleString()}`}</small>`;
+  el.onclick=()=>{selectedMap=m.name;renderMaps()};
+  g.appendChild(el);
+ });
+}
+
+$('mapRideBtn').onclick=()=>{
+ let m=maps.find(x=>x.name===selectedMap);
+ if(!admin&&!unlockedMaps.has(m.name)){
+  if(cash<m.price){toast('Not enough cash for this map');return}
+  cash-=m.price;
+  unlockedMaps.add(m.name);
+ }
+ updateCash();
+ buildWorld();
+ hidePanels();
+ startRace();
+};
+
+$('adminBtn').onclick=()=>{
+ $('adminArea').style.display=$('adminArea').style.display==='none'?'block':'none';
+};
+
+$('loginAdmin').onclick=()=>{
+ if($('adminPass').value==='8282240571'){
+  admin=true;
+  $('adminTools').style.display='block';
+  $('adminMsg').textContent='Access granted.';
+  toast('ADMIN ACCESS ENABLED');
+  renderMaps();
+ }else{
+  $('adminMsg').textContent='Incorrect password.';
+ }
+};
+
+$('freeBikes').onclick=()=>{
+ bikes.forEach(b=>owned.add(b.name));
+ maps.forEach(m=>unlockedMaps.add(m.name));
+ renderGarage();
+ renderMaps();
+ toast('All bikes and maps unlocked');
+};
+
+$('giveCash').onclick=()=>{
+ let amount=Math.floor(Number($('cashAmount').value));
+ if(!Number.isFinite(amount)||amount<1){
+  toast('Enter a valid amount');
+  return;
+ }
+ cash+=amount;
+ updateCash();
+ toast('$'+amount.toLocaleString()+' added!');
+ $('cashAmount').value='';
+};
+
+function updateCash(){
+ $('cash').textContent='$'+cash.toLocaleString();
+}
+
+function toast(t){
+ $('toast').textContent=t;
+ $('toast').style.opacity=1;
+ clearTimeout(toast.t);
+ toast.t=setTimeout(()=>$('toast').style.opacity=0,1900);
+}
+
+function box(parent,w,h,d,mat,x,y,z){
+ let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+ m.position.set(x,y,z);
+ m.castShadow=true;
+ m.receiveShadow=true;
+ parent.add(m);
+ return m;
+}
+
+function cylinder(parent,r1,r2,len,mat,x,y,z,rotZ=0){
+ let m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,len,10),mat);
+ m.position.set(x,y,z);
+ m.rotation.z=rotZ;
+ m.castShadow=true;
+ parent.add(m);
+ return m;
+}
+
 function buildBike(){
- if(bikeRoot)scene.remove(bikeRoot);bikeRoot=new THREE.Group();scene.add(bikeRoot);
- let b=bikes.find(x=>x.name===selectedBike),frame=new THREE.MeshStandardMaterial({color:selectedBike.includes('Surron')?0x1b8b8b:selectedBike==='Summit X'?0xe1a32c:0xe34d37,metalness:.25,roughness:.5});
- // bicycle wheels and frame, oriented along local +Z
- function wheel(z){let w=new THREE.Mesh(new THREE.TorusGeometry(.48,.075,10,24),mats.tyre);w.rotation.y=Math.PI/2;w.position.set(0,.5,z);bikeRoot.add(w);let hub=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.16,12),mats.metal);hub.rotation.z=Math.PI/2;hub.position.copy(w.position);bikeRoot.add(hub);for(let i=0;i<8;i++){let a=i*Math.PI/4;let sp=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.9,5),mats.metal);sp.rotation.z=Math.PI/2;sp.rotation.y=a;sp.position.copy(w.position);bikeRoot.add(sp)}return w}
- rearWheel=wheel(.72);frontWheel=wheel(-.72);
- // frame tubes
+ if(bikeRoot)scene.remove(bikeRoot);
+ bikeRoot=new THREE.Group();
+ scene.add(bikeRoot);
+
+ let frame=new THREE.MeshStandardMaterial({
+  color:selectedBike.includes('Surron')?0x1b8b8b:
+  selectedBike==='Summit X'?0xe1a32c:0xe34d37,
+  metalness:.25,roughness:.5
+ });
+
+ function wheel(z){
+  let w=new THREE.Mesh(new THREE.TorusGeometry(.48,.075,10,24),mats.tyre);
+  w.rotation.y=Math.PI/2;
+  w.position.set(0,.5,z);
+  bikeRoot.add(w);
+
+  let hub=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.16,12),mats.metal);
+  hub.rotation.z=Math.PI/2;
+  hub.position.copy(w.position);
+  bikeRoot.add(hub);
+
+  for(let i=0;i<8;i++){
+   let a=i*Math.PI/4;
+   let sp=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.9,5),mats.metal);
+   sp.rotation.z=Math.PI/2;
+   sp.rotation.y=a;
+   sp.position.copy(w.position);
+   bikeRoot.add(sp);
+  }
+  return w;
+ }
+
+ rearWheel=wheel(.72);
+ frontWheel=wheel(-.72);
+
  cylinder(bikeRoot,.045,.045,.92,frame,0,.88,.08,Math.PI/2);
  cylinder(bikeRoot,.04,.04,.7,frame,0,.85,.45,-.65);
  cylinder(bikeRoot,.04,.04,.65,frame,0,.85,-.35,.75);
  cylinder(bikeRoot,.035,.035,.65,mats.metal,0,1.02,-.58,-.12);
- // handlebar and seat
- box(bikeRoot,.55,.045,.06,mats.dark,0,1.22,-.64);box(bikeRoot,.32,.06,.1,mats.dark,0,1.2,.55);
- // rider body/head
- let torso=new THREE.Mesh(new THREE.BoxGeometry(.43,.62,.27),mats.rider);torso.position.set(0,1.72,.08);torso.rotation.x=-.24;bikeRoot.add(torso);
- let head=new THREE.Mesh(new THREE.SphereGeometry(.19,14,12),mats.helmet);head.position.set(0,2.15,-.02);bikeRoot.add(head);
- let legs=box(bikeRoot,.4,.45,.2,mats.pants,0,1.15,.34);legs.rotation.x=.35;
- for(let s of [-1,1]){let arm=box(bikeRoot,.13,.48,.14,mats.rider,s*.29,1.73,-.35);arm.rotation.x=-.5;arm.rotation.z=s*.16}
- // fork
- for(let s of [-1,1])cylinder(bikeRoot,.025,.025,.8,mats.metal,s*.09,.84,-.66,-.1);
+
+ box(bikeRoot,.55,.045,.06,mats.dark,0,1.22,-.64);
+ box(bikeRoot,.32,.06,.1,mats.dark,0,1.2,.55);
+
+ let torso=new THREE.Mesh(new THREE.BoxGeometry(.43,.62,.27),mats.rider);
+ torso.position.set(0,1.72,.08);
+ torso.rotation.x=-.24;
+ bikeRoot.add(torso);
+
+ let head=new THREE.Mesh(new THREE.SphereGeometry(.19,14,12),mats.helmet);
+ head.position.set(0,2.15,-.02);
+ bikeRoot.add(head);
+
+ let legs=box(bikeRoot,.4,.45,.2,mats.pants,0,1.15,.34);
+ legs.rotation.x=.35;
+
+ for(let s of [-1,1]){
+  let arm=box(bikeRoot,.13,.48,.14,mats.rider,s*.29,1.73,-.35);
+  arm.rotation.x=-.5;
+  arm.rotation.z=s*.16;
+ }
+
+ for(let s of [-1,1]){
+  cylinder(bikeRoot,.025,.025,.8,mats.metal,s*.09,.84,-.66,-.1);
+ }
 }
-function makeBike(){buildBike()}
-function clearGroup(g){if(g){scene.remove(g);g.traverse(o=>{if(o.geometry)o.geometry.dispose()})}}
+
+function makeBike(){
+ buildBike();
+}
+
+function clearGroup(g){
+ if(g){
+  scene.remove(g);
+  g.traverse(o=>{if(o.geometry)o.geometry.dispose()});
+ }
+}
+
 function buildWorld(){
- clearGroup(courseGroup);clearGroup(decorGroup);courseGroup=new THREE.Group();decorGroup=new THREE.Group();scene.add(courseGroup,decorGroup);
- const mapIndex=maps.findIndex(m=>m.name===selectedMap),groundColor=[0x52764b,0x82939a,0x9b7651][mapIndex];
- let ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),new THREE.MeshStandardMaterial({color:groundColor,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.18;ground.position.z=-110;ground.receiveShadow=true;courseGroup.add(ground);
- // winding broad trail and raised jump ramps
- let trackMat=new THREE.MeshStandardMaterial({color:mapIndex===2?0xb18a63:0x9d8060,roughness:1});
- let road=new THREE.Mesh(new THREE.PlaneGeometry(13,360),trackMat);road.rotation.x=-Math.PI/2;road.position.set(0,.02,-150);courseGroup.add(road);
- for(let i=0;i<9;i++){
-  let z=-22-i*34;let x=Math.sin(i*.95)*4;
-  let ramp=new THREE.Mesh(new THREE.BoxGeometry(10,1.1,7),trackMat);ramp.position.set(x,.35,z);ramp.rotation.x=-.22;ramp.rotation.z=Math.sin(i)*.07;ramp.castShadow=true;ramp.receiveShadow=true;courseGroup.add(ramp);
-  let landing=new THREE.Mesh(new THREE.BoxGeometry(13,.35,18),trackMat);landing.position.set(x*.5,-.05,z-16);landing.rotation.x=.04;courseGroup.add(landing);
+ clearGroup(courseGroup);
+ clearGroup(decorGroup);
+ courseGroup=new THREE.Group();
+ decorGroup=new THREE.Group();
+ scene.add(courseGroup,decorGroup);
+
+ const mapIndex=maps.findIndex(m=>m.name===selectedMap);
+ const groundColor=[0x52764b,0x82939a,0x9b7651][mapIndex];
+
+ let ground=new THREE.Mesh(
+  new THREE.PlaneGeometry(500,1200),
+  new THREE.MeshStandardMaterial({color:groundColor,roughness:1})
+ );
+ ground.rotation.x=-Math.PI/2;
+ ground.position.y=-.18;
+ ground.position.z=-445;
+ ground.receiveShadow=true;
+ courseGroup.add(ground);
+
+ let trackMat=new THREE.MeshStandardMaterial({
+  color:mapIndex===2?0xb18a63:0x9d8060,
+  roughness:1,
+  side:THREE.DoubleSide
+ });
+
+ // Long riding track.
+ let road=new THREE.Mesh(new THREE.PlaneGeometry(16,1000),trackMat);
+ road.rotation.x=-Math.PI/2;
+ road.position.set(0,.02,-445);
+ courseGroup.add(road);
+
+ // Sixteen large ramps, rising towards the direction of travel.
+ for(let i=0;i<16;i++){
+  let z=-30-i*56;
+  let x=Math.sin(i*.72)*2;
+  let w=15,len=22,h=5;
+
+  let geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute([
+   -w/2,.08,len/2,
+    w/2,.08,len/2,
+   -w/2,h,-len/2,
+    w/2,h,-len/2
+  ],3));
+
+  geo.setIndex([
+   0,1,2,1,3,2,
+   0,2,3,0,3,1
+  ]);
+  geo.computeVertexNormals();
+
+  let ramp=new THREE.Mesh(geo,trackMat);
+  ramp.position.set(x,.02,z);
+  ramp.castShadow=true;
+  ramp.receiveShadow=true;
+  courseGroup.add(ramp);
+
+  let landing=new THREE.Mesh(
+   new THREE.BoxGeometry(17,.3,28),trackMat
+  );
+  landing.position.set(x*.45,.02,z-29);
+  landing.receiveShadow=true;
+  courseGroup.add(landing);
  }
- // distant mountains
- for(let i=0;i<26;i++){let h=18+Math.random()*35,r=10+Math.random()*18;let m=new THREE.Mesh(new THREE.ConeGeometry(r,h,5),new THREE.MeshStandardMaterial({color:mapIndex===2?0x98765a:0x748b91}));m.position.set((Math.random()-.5)*260,h/2-1,-70-Math.random()*260);decorGroup.add(m)}
- // trees / rocks
- for(let i=0;i<100;i++){let side=Math.random()<.5?-1:1,x=side*(11+Math.random()*65),z=20-Math.random()*340;
-  if(mapIndex===2){let rock=new THREE.Mesh(new THREE.DodecahedronGeometry(1+Math.random()*3,0),mats.rock);rock.position.set(x,1,z);decorGroup.add(rock)}
-  else{let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.25,.45,3,6),mats.wood);trunk.position.set(x,1.5,z);decorGroup.add(trunk);let crown=new THREE.Mesh(new THREE.ConeGeometry(2.2,6,7),new THREE.MeshStandardMaterial({color:mapIndex===1?0x536d76:0x285d38}));crown.position.set(x,5,z);decorGroup.add(crown)}
+
+ // Distant mountains kept well away from the riding line.
+ for(let i=0;i<55;i++){
+  let h=18+Math.random()*35;
+  let r=10+Math.random()*18;
+  let side=Math.random()<.5?-1:1;
+  let x=side*(85+Math.random()*75);
+  let z=-70-Math.random()*850;
+
+  let m=new THREE.Mesh(
+   new THREE.ConeGeometry(r,h,5),
+   new THREE.MeshStandardMaterial({
+    color:mapIndex===2?0x98765a:0x748b91
+   })
+  );
+  m.position.set(x,h/2-1,z);
+  decorGroup.add(m);
  }
- // start gate and finish gate
- for(let z of [8,-300]){box(courseGroup,14,.25,.25,mats.dark,0,3,z);box(courseGroup,.25,6,.25,mats.dark,-7,0,z);box(courseGroup,.25,6,.25,mats.dark,7,0,z)}
- // big jump visual markers
+
+ // Trees and rocks outside the track.
+ for(let i=0;i<180;i++){
+  let side=Math.random()<.5?-1:1;
+  let x=side*(18+Math.random()*65);
+  let z=20-Math.random()*940;
+
+  if(mapIndex===2){
+   let rock=new THREE.Mesh(
+    new THREE.DodecahedronGeometry(1+Math.random()*3,0),
+    mats.rock
+   );
+   rock.position.set(x,1,z);
+   decorGroup.add(rock);
+  }else{
+   let trunk=new THREE.Mesh(
+    new THREE.CylinderGeometry(.25,.45,3,6),
+    mats.wood
+   );
+   trunk.position.set(x,1.5,z);
+   decorGroup.add(trunk);
+
+   let crown=new THREE.Mesh(
+    new THREE.ConeGeometry(2.2,6,7),
+    new THREE.MeshStandardMaterial({
+     color:mapIndex===1?0x536d76:0x285d38
+    })
+   );
+   crown.position.set(x,5,z);
+   decorGroup.add(crown);
+  }
+ }
+
+ // Start and finish gates.
+ for(let z of [8,-900]){
+  box(courseGroup,16,.25,.25,mats.dark,0,3,z);
+  box(courseGroup,.25,6,.25,mats.dark,-8,0,z);
+  box(courseGroup,.25,6,.25,mats.dark,8,0,z);
+ }
 }
-function startRace(){racing=true;raceStart=performance.now();positionZ=0;playerX=0;speed=0;air=0;airVel=0;rotation=0;rotationVel=0;boost=0;score=0;groundY=0;toast('RACE START — GO!');}
-buildWorld();buildBike();
-function jump(){if(air<=0.01){airVel=9.5+speed*.035;toast('BIG AIR!')}}
-let lastJump=false;
+
+function startRace(){
+ racing=true;
+ raceStart=performance.now();
+ positionZ=0;
+ playerX=0;
+ speed=0;
+ air=0;
+ airVel=0;
+ rotation=0;
+ rotationVel=0;
+ steer=0;
+ boost=0;
+ score=0;
+ rampIndex=0;
+ lastJump=false;
+ $('location').textContent=selectedMap.toUpperCase()+' • FREE RIDE';
+ toast('RACE START — GO!');
+}
+
+function jump(){
+ if(air<=.01){
+  airVel=9.5+speed*.035;
+  toast('BIG AIR!');
+ }
+}
+
 function update(dt){
  if(!bikeRoot)return;
- const accel=keys.KeyW||keys.ArrowUp,brake=keys.KeyS||keys.ArrowDown,left=keys.KeyA||keys.ArrowLeft,right=keys.KeyD||keys.ArrowRight;
+
+ const accel=keys.KeyW||keys.ArrowUp;
+ const brake=keys.KeyS||keys.ArrowDown;
+ const left=keys.KeyA||keys.ArrowLeft;
+ const right=keys.KeyD||keys.ArrowRight;
+
  if(racing){
   let b=bikes.find(x=>x.name===selectedBike);
-  if(accel)speed+=b.power*dt*.65;else speed-=dt*5;
+
+  if(accel)speed+=b.power*dt*.65;
+  else speed-=dt*5;
+
   if(brake)speed-=dt*20;
-  if(keys.ShiftLeft||keys.ShiftRight){speed=Math.min(speed+dt*15,b.power*2.6);boost=Math.min(1,boost+dt)}else boost=Math.max(0,boost-dt*.7);
-  speed=THREE.MathUtils.clamp(speed,0, b.power*2.8);
-  steer+=(right?1:left?-1:0)*dt*3.8;steer*=Math.pow(.06,dt);playerX+=steer*speed*.045;playerX=THREE.MathUtils.clamp(playerX,-5.8,5.8);
+
+  if(keys.ShiftLeft||keys.ShiftRight){
+   speed=Math.min(speed+dt*15,b.power*2.6);
+   boost=Math.min(1,boost+dt);
+  }else{
+   boost=Math.max(0,boost-dt*.7);
+  }
+
+  speed=THREE.MathUtils.clamp(speed,0,b.power*2.8);
+
+  // More balanced steering with no automatic left pull.
+  let steerInput=(right?1:left?-1:0);
+  steer=THREE.MathUtils.damp(steer,steerInput*.18,12,dt);
+  playerX+=steer*speed*.006*dt;
+  playerX=THREE.MathUtils.clamp(playerX,-5.5,5.5);
+
+  let previousZ=positionZ;
   positionZ-=speed*dt*.28;
-  let rampPhase=((Math.abs(positionZ)%34));let onRamp=(rampPhase<3.8&&speed>8);
-  if(onRamp&&air<.02)airVel=Math.max(airVel,5+speed*.13);
-  let jumpNow=!!keys.Space;if(jumpNow&&!lastJump&&air<.05)jump();lastJump=jumpNow;
-  if(air>0||airVel>0){air+=airVel*dt;airVel-=18*dt;if(air<0){air=0;airVel=0;if(Math.abs(rotation)>5.2){speed*=.55;toast('ROUGH LANDING')}else if(Math.abs(rotation)>1.2){score+=250;trickText='TRICK LANDED +250';trickTimer=1.4;toast('TRICK LANDED +250')}rotation=0}}
-  if(air>.2&&(keys.KeyA||keys.ArrowLeft)){rotationVel+=dt*3.8}if(air>.2&&(keys.KeyD||keys.ArrowRight)){rotationVel-=dt*3.8}
-  if(air>.2&&keys.KeyQ)rotationVel+=dt*4;if(air>.2&&keys.KeyE)rotationVel-=dt*4;
-  rotation+=rotationVel*dt;rotationVel*=Math.pow(.25,dt);
-  if(air===0){rotation*=Math.pow(.01,dt*4);rotationVel=0}
-  // checkpoint and finish
-  if(positionZ<-300){racing=false;let elapsed=(performance.now()-raceStart)/1000;let place=elapsed<42?1:elapsed<65?2:3;let reward=place===1?1000:place===2?500:150;cash+=reward;updateCash();toast(`${place===1?'1ST PLACE':place===2?'2ND PLACE':'FINISHED'}  +$${reward}`);$('location').textContent='FINISHED • '+selectedMap.toUpperCase()}
+
+  // Detect the next ramp as the bike reaches its approach.
+  let rampZ=-30-rampIndex*56;
+  let rampX=Math.sin(rampIndex*.72)*2;
+
+  if(
+   rampIndex<16 &&
+   previousZ>rampZ+11 &&
+   positionZ<=rampZ+11 &&
+   air<.05 &&
+   Math.abs(playerX-rampX)<8 &&
+   speed>2
+  ){
+   airVel=12+speed*.05;
+   air=.02;
+   rampIndex++;
+   toast('MEGA RAMP JUMP!');
+  }
+
+  let jumpNow=!!keys.Space;
+  if(jumpNow&&!lastJump&&air<.05)jump();
+  lastJump=jumpNow;
+
+  if(air>0||airVel>0){
+   air+=airVel*dt;
+   airVel-=18*dt;
+
+   if(air<0){
+    air=0;
+    airVel=0;
+
+    if(Math.abs(rotation)>5.2){
+     speed*=.55;
+     toast('ROUGH LANDING');
+    }else if(Math.abs(rotation)>1.2){
+     score+=250;
+     trickText='TRICK LANDED +250';
+     trickTimer=1.4;
+     toast('TRICK LANDED +250');
+    }
+
+    rotation=0;
+   }
+  }
+
+  if(air>.2&&(keys.KeyA||keys.ArrowLeft))rotationVel+=dt*3.8;
+  if(air>.2&&(keys.KeyD||keys.ArrowRight))rotationVel-=dt*3.8;
+  if(air>.2&&keys.KeyQ)rotationVel+=dt*4;
+  if(air>.2&&keys.KeyE)rotationVel-=dt*4;
+
+  rotation+=rotationVel*dt;
+  rotationVel*=Math.pow(.25,dt);
+
+  if(air===0){
+   rotation*=Math.pow(.01,dt*4);
+   rotationVel=0;
+  }
+
+  // Finish the longer course.
+  if(positionZ<-900){
+   racing=false;
+   let elapsed=(performance.now()-raceStart)/1000;
+   let place=elapsed<90?1:elapsed<130?2:3;
+   let reward=place===1?1000:place===2?500:150;
+   cash+=reward;
+   updateCash();
+   toast(`${place===1?'1ST PLACE':place===2?'2ND PLACE':'FINISHED'} +$${reward}`);
+   $('location').textContent='FINISHED • '+selectedMap.toUpperCase();
+  }
+
   $('raceTime').textContent=formatTime((performance.now()-raceStart)/1000);
  }
+
  let bikeY=.25+air+Math.max(0,Math.sin(positionZ*.13)*.025);
- bikeRoot.position.set(playerX,bikeY,positionZ);bikeRoot.rotation.y=steer*.35;bikeRoot.rotation.z=rotation;bikeRoot.rotation.x=0;
- if(rearWheel)rearWheel.rotation.x-=speed*dt*.22;if(frontWheel)frontWheel.rotation.x-=speed*dt*.22;
- // chase camera: directly behind and slightly above rider, like the reference
- const desired=new THREE.Vector3(playerX*.72, bikeY+4.1, positionZ+9.5);
+
+ bikeRoot.position.set(playerX,bikeY,positionZ);
+ bikeRoot.rotation.y=steer*.35;
+ bikeRoot.rotation.z=rotation;
+ bikeRoot.rotation.x=0;
+
+ if(rearWheel)rearWheel.rotation.x-=speed*dt*.22;
+ if(frontWheel)frontWheel.rotation.x-=speed*dt*.22;
+
+ const desired=new THREE.Vector3(playerX*.72,bikeY+4.1,positionZ+9.5);
  camera.position.lerp(desired,1-Math.pow(.0008,dt));
  camera.lookAt(playerX,bikeY+1.25,positionZ-10);
+
  $('speed').innerHTML=Math.round(speed*3.6)+' <small>KM/H</small>';
- $('trick').textContent=trickTimer>0?trickText:'';trickTimer=Math.max(0,trickTimer-dt);
+ $('trick').textContent=trickTimer>0?trickText:'';
+ trickTimer=Math.max(0,trickTimer-dt);
 }
-function formatTime(t){let m=Math.floor(t/60),s=Math.floor(t%60);return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}
-function loop(now){let dt=Math.min((now-lastTime)/1000,.04);lastTime=now;update(dt);renderer.render(scene,camera);requestAnimationFrame(loop)}requestAnimationFrame(loop);
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-$('leftBtn').onpointerdown=()=>keys.ArrowLeft=true;$('leftBtn').onpointerup=$('leftBtn').onpointerleave=()=>keys.ArrowLeft=false;
-$('rightBtn').onpointerdown=()=>keys.ArrowRight=true;$('rightBtn').onpointerup=$('rightBtn').onpointerleave=()=>keys.ArrowRight=false;
-$('jumpBtn').onpointerdown=()=>keys.Space=true;$('jumpBtn').onpointerup=$('jumpBtn').onpointerleave=()=>keys.Space=false;
+
+function formatTime(t){
+ let m=Math.floor(t/60),s=Math.floor(t%60);
+ return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+}
+
+function loop(now){
+ let dt=Math.min((now-lastTime)/1000,.04);
+ lastTime=now;
+ update(dt);
+ renderer.render(scene,camera);
+ requestAnimationFrame(loop);
+}
+
+buildWorld();
+buildBike();
+requestAnimationFrame(loop);
+
+addEventListener('resize',()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
+
+$('leftBtn').onpointerdown=()=>keys.ArrowLeft=true;
+$('leftBtn').onpointerup=$('leftBtn').onpointerleave=()=>keys.ArrowLeft=false;
+$('rightBtn').onpointerdown=()=>keys.ArrowRight=true;
+$('rightBtn').onpointerup=$('rightBtn').onpointerleave=()=>keys.ArrowRight=false;
+$('jumpBtn').onpointerdown=()=>keys.Space=true;
+$('jumpBtn').onpointerup=$('jumpBtn').onpointerleave=()=>keys.Space=false;
 </script>
 </body>
 </html>
